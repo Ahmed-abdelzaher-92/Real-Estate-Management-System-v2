@@ -6,6 +6,20 @@ guide and error logs"). It follows the seven use cases in the use case document.
 Start the system with `npm install && npm run seed && npm run build && npm start` and open
 http://localhost:3001.
 
+## Accounts to log in with
+
+`npm run seed` creates these accounts (it prints them again when it finishes):
+
+| Role | Email | Password | What you see after logging in |
+|------|-------|----------|-------------------------------|
+| **Admin** | `admin@rems.app` | `Admin@123` | the admin console: dashboard, transactions, listing approvals, visits, clients, reports, users, activity, notifications, payments |
+| **Agent** | `mona@rems.app` | `Agent@123` | the agent workspace: dashboard, properties, register property, received requests, visits, inquiries, clients |
+| **Agent** (second one, to test that agents cannot edit each other's listings) | `khaled@rems.app` | `Agent@123` | the same agent workspace |
+| **Client** | `ahmed@example.com` | `Client@123` | the client site: home, search, favourites, my requests, my visits, payments, profile |
+
+To get back to a clean demo at any time, run `npm run seed` again: it deletes `db/rems.sqlite` and
+rebuilds it with this data. A new sign-up from the site always creates a client account.
+
 ---
 
 ## 1. A client looking for an apartment (UC1, UC2)

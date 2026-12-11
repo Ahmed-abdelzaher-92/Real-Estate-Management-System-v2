@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="#12263F"/>
+  <!-- skyline buildings -->
+  <rect x="24" y="52" width="14" height="40" rx="2" fill="#24496F"/>
+  <rect x="24" y="58" width="4" height="4" fill="#3D628A"/><rect x="32" y="58" width="4" height="4" fill="#3D628A"/>
+  <rect x="24" y="68" width="4" height="4" fill="#3D628A"/><rect x="32" y="68" width="4" height="4" fill="#3D628A"/>
+  <rect x="82" y="44" width="14" height="48" rx="2" fill="#24496F"/>
+  <rect x="84" y="50" width="4" height="4" fill="#3D628A"/><rect x="90" y="50" width="4" height="4" fill="#3D628A"/>
+  <rect x="84" y="60" width="4" height="4" fill="#3D628A"/><rect x="90" y="60" width="4" height="4" fill="#3D628A"/>
+  <rect x="84" y="70" width="4" height="4" fill="#3D628A"/><rect x="90" y="70" width="4" height="4" fill="#3D628A"/>
+  <!-- house -->
+  <path d="M60 26 L92 56 H28 Z" fill="#FFFFFF"/>
+  <rect x="36" y="56" width="48" height="38" rx="3" fill="#FFFFFF"/>
+  <!-- doorway light -->
+  <rect x="51" y="64" width="18" height="30" rx="2" fill="#E9D9BC"/>
+  <!-- open gold door -->
+  <path d="M51 64 L63 69 L63 96 L51 94 Z" fill="#B8893B"/>
+  <circle cx="59.5" cy="82" r="1.8" fill="#12263F"/>
+  <!-- steps -->
+  <rect x="42" y="96" width="36" height="4" rx="2" fill="#B8893B"/>
+</svg>

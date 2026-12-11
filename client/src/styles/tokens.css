@@ -1,0 +1,33 @@
+/* REMS design tokens. Identity: Cairo, navy #101F35, gold #C49A45, background #F5F6F9, text #17263A. */
+:root {
+  --navy: #101F35;
+  --navy-2: #1B3556;
+  --navy-3: #2A4A73;
+  --gold: #C49A45;
+  --gold-2: #D4AB5B;
+  --gold-ink: #8A6420;       /* gold dark enough for text on white (WCAG AA) */
+  --gold-soft: #F8F0DE;
+  --bg: #F5F6F9;
+  --card: #FFFFFF;
+  --ink: #17263A;
+  --muted: #5B6B7F;
+  --line: #E2E7EF;
+  --ok: #146C43;   --ok-soft: #E2F3EA;
+  --warn: #8A6420; --warn-soft: #FFF3DC;
+  --info: #0B5ED7; --info-soft: #E3EEFC;
+  --bad: #B02A37;  --bad-soft: #FBE7E9;
+
+  /* one radius scale for the whole app */
+  --r-control: 10px;   /* buttons, inputs, selects */
+  --r-card: 16px;      /* cards, panels, modals */
+  --r-pill: 999px;
+
+  /* one spacing scale */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+
+  --shadow-sm: 0 2px 8px rgba(16, 31, 53, .06);
+  --shadow: 0 6px 24px rgba(16, 31, 53, .08);
+  --shadow-lg: 0 14px 40px rgba(16, 31, 53, .16);
+  --ring: 0 0 0 3px rgba(196, 154, 69, .45);
+  --ease: .18s ease;
+}

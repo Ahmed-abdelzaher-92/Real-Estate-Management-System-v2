@@ -1,0 +1,5 @@
+node_modules/
+client/dist/
+db/rems.sqlite
+server/uploads/
+.env

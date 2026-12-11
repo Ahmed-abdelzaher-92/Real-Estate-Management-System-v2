@@ -1,0 +1,30 @@
+{
+  "name": "rems",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real Estate Management System (REMS) - React + Node/Express + MySQL",
+  "type": "commonjs",
+  "scripts": {
+    "dev:server": "node server/index.js",
+    "dev:client": "vite client",
+    "build": "vite build client",
+    "seed": "node server/seed.js",
+    "start": "node server/index.js",
+    "test": "node test-e2e.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}

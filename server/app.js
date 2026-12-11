@@ -402,35 +402,70 @@ function sniffKind(file) {
   return null;
 }
 
-function mediaRoute(kind) {
-  const table = kind === 'image' ? 'property_images' : 'property_videos';
-  const allowed = kind === 'image' ? ['jpg', 'png', 'webp'] : ['mp4'];
-  const maxBytes = kind === 'image' ? 5 * 1024 * 1024 : 100 * 1024 * 1024;
-  return [authRequired, requireRole('agent'), upload.single('file'), async (req, res) => {
-    const p = await ownedProperty(req, res);
-    if (!p) { if (req.file) fs.unlinkSync(req.file.path); return; }
-    if (!req.file) return err(res, 400, 'VALIDATION_ERROR', 'No file uploaded.');
-    if (req.file.size > maxBytes) {
-      fs.unlinkSync(req.file.path);
-      return err(res, 413, 'FILE_TOO_LARGE', kind === 'image' ? 'Photos must be 5 MB or less.' : 'Videos must be 100 MB or less.');
-    }
-    const sniffed = sniffKind(req.file.path);
-    if (!sniffed || !allowed.includes(sniffed)) {
-      fs.unlinkSync(req.file.path);
-      return err(res, 415, 'UNSUPPORTED_FILE_TYPE', kind === 'image' ? 'Photos must be JPG, PNG or WebP.' : 'Videos must be MP4.');
-    }
-    const publicPath = '/uploads/' + path.basename(req.file.path);
-    const { insertId } = kind === 'image'
-      ? await db.run('INSERT INTO property_images (property_id, file_path, sort_order) VALUES (?,?,?)',
-        [p.id, publicPath, Number((await db.get('SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM property_images WHERE property_id = ?', [p.id])).n)])
-      : await db.run('INSERT INTO property_videos (property_id, file_path) VALUES (?,?)', [p.id, publicPath]);
-    await audit(req.user.id, 'upload:' + kind, 'property', p.id);
-    res.status(201).json({ id: insertId, file_path: publicPath });
-  }];
+// Uploaded photos go into the database (see media_blobs in db/schema.*.sql) so
+// they survive on hosts with a temporary filesystem such as Vercel. Videos stay
+// on disk: they are too large for the database and for a serverless request body.
+const uploadPhoto = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+const PHOTO_MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+
+function sniffKindBuffer(buf) {
+  if (!buf || buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.slice(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return 'png';
+  if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') return 'webp';
+  return null;
 }
 
-app.post('/api/properties/:id/images', ...mediaRoute('image'));
-app.post('/api/properties/:id/videos', ...mediaRoute('video'));
+// POST /api/properties/:id/images - UC4; the photo itself is kept in the database
+app.post('/api/properties/:id/images', authRequired, requireRole('agent'), uploadPhoto.single('file'), async (req, res) => {
+  const p = await ownedProperty(req, res);
+  if (!p) return;
+  if (!req.file) return err(res, 400, 'VALIDATION_ERROR', 'No file uploaded.');
+  const kind = sniffKindBuffer(req.file.buffer);
+  if (!kind) return err(res, 415, 'UNSUPPORTED_FILE_TYPE', 'Photos must be JPG, PNG or WebP.');
+  const { insertId: blobId } = await db.run(
+    'INSERT INTO media_blobs (mime, byte_size, bytes) VALUES (?,?,?)',
+    [PHOTO_MIME[kind], req.file.size, req.file.buffer]);
+  const publicPath = '/api/media/' + blobId;
+  const next = Number((await db.get('SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM property_images WHERE property_id = ?', [p.id])).n);
+  const { insertId } = await db.run('INSERT INTO property_images (property_id, file_path, sort_order) VALUES (?,?,?)',
+    [p.id, publicPath, next]);
+  await audit(req.user.id, 'upload:image', 'property', p.id);
+  res.status(201).json({ id: insertId, file_path: publicPath });
+});
+
+// GET /api/media/:id - serve a stored photo; listings are public, so this is too
+app.get('/api/media/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) return err(res, 404, 'NOT_FOUND', 'Media not found.');
+  const row = await db.get('SELECT mime, bytes FROM media_blobs WHERE id = ?', [id]);
+  if (!row) return err(res, 404, 'NOT_FOUND', 'Media not found.');
+  res.setHeader('Content-Type', row.mime);
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.send(Buffer.isBuffer(row.bytes) ? row.bytes : Buffer.from(row.bytes));
+});
+
+// POST /api/properties/:id/videos - UC4 (videos stay on the server's disk)
+app.post('/api/properties/:id/videos', authRequired, requireRole('agent'), upload.single('file'), async (req, res) => {
+  const p = await ownedProperty(req, res);
+  if (!p) { if (req.file) { try { fs.unlinkSync(req.file.path); } catch (e) { /* ignore */ } } return; }
+  if (!req.file) return err(res, 400, 'VALIDATION_ERROR', 'No file uploaded.');
+  if (req.file.size > 100 * 1024 * 1024) {
+    try { fs.unlinkSync(req.file.path); } catch (e) { /* ignore */ }
+    return err(res, 413, 'FILE_TOO_LARGE', 'Videos must be 100 MB or less.');
+  }
+  if (sniffKind(req.file.path) !== 'mp4') {
+    try { fs.unlinkSync(req.file.path); } catch (e) { /* ignore */ }
+    return err(res, 415, 'UNSUPPORTED_FILE_TYPE', 'Videos must be MP4.');
+  }
+  const publicPath = '/uploads/' + path.basename(req.file.path);
+  const { insertId } = await db.run('INSERT INTO property_videos (property_id, file_path) VALUES (?,?)', [p.id, publicPath]);
+  await audit(req.user.id, 'upload:video', 'property', p.id);
+  res.status(201).json({ id: insertId, file_path: publicPath });
+});
 
 // DELETE /api/properties/:id/videos/:videoId - UC4
 app.delete('/api/properties/:id/videos/:videoId', authRequired, requireRole('agent'), async (req, res) => {

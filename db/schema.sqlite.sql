@@ -133,3 +133,13 @@ CREATE TABLE IF NOT EXISTS favorites (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (client_id, property_id)
 );
+
+-- Uploaded photos are stored in the database (see schema.mysql.sql): the
+-- hosting filesystem is temporary, the database is not.
+CREATE TABLE IF NOT EXISTS media_blobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mime TEXT NOT NULL,
+  byte_size INTEGER NOT NULL,
+  bytes BLOB NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

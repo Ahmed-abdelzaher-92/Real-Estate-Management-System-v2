@@ -148,3 +148,15 @@ CREATE TABLE IF NOT EXISTS favorites (
   FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
 );
+
+-- Photos uploaded through the app are stored in the database, not on the
+-- server's disk: on Vercel the filesystem is temporary, so a file written to
+-- /tmp disappears and the photo would break. Storing the bytes here keeps
+-- every uploaded photo for good. Served by GET /api/media/:id.
+CREATE TABLE IF NOT EXISTS media_blobs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  mime VARCHAR(60) NOT NULL,
+  byte_size INT NOT NULL,
+  bytes LONGBLOB NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

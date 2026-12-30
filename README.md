@@ -19,6 +19,8 @@ The pages below are from the running demo site, not mockups.
 
 ![Admin dashboard](screenshot-admin.png)
 
+![The demo in motion](rems-demo.gif)
+
 ## Architecture
 
 ![Architecture](architecture.svg)
@@ -613,3 +615,6 @@ These are the places where the paper is either optional, or explicitly out of th
 | **Offline mode** | the paper itself says "if we manage to implement it". Not built. |
 | **Property-owner accounts** | marked optional in the paper ("if we decide to have owner accounts"). Not built; owners are handled by the agent. |
 | **A real AI model** | section 6 says no AI company was chosen and that the AI only helps. The four ideas are implemented with rules instead (section 8.5). |
+---
+
+Commit messages in this repository follow the [commit conventions](https://github.com/Ahmed-abdelzaher-92/Ahmed-abdelzaher-92/blob/main/COMMIT_CONVENTIONS.md).

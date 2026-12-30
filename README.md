@@ -19,6 +19,25 @@ The pages below are from the running demo site, not mockups.
 
 ![Admin dashboard](screenshot-admin.png)
 
+## Case study
+
+**Problem.** A small real-estate office sold apartments while keeping every record on paper: client files, a property register and receipts. The interview section of the system-vision document names the damage: paperwork every day, data that is duplicated or lost, no quick way to see whether a client had dealt with the office before, forgotten installment dates, lost receipts, and clients travelling to a property just to look at it.
+
+**Technical constraints.** The project was a university software-engineering deliverable that had to follow its own design documents: a fixed set of seven use cases, a role-permission matrix, a MySQL schema and a set of non-functional requirements. It also had to be demonstrable by anyone, on any machine, with no database server and no paid hosting. The team had one term, and the code was written against a document that was already frozen.
+
+**Important decisions.**
+- *MySQL with an SQLite fallback.* Production follows the design document; the local demo runs on an embedded SQLite file with the same schema, so a reviewer clones and runs it in one command. Rejected: a JSON file store (no SQL to show and no schema to defend) and requiring a local MySQL install (nobody would run it).
+- *A JSON API and one React app for all three roles.* The roles share many screens, so one app with role-guarded routes keeps the interface consistent and leaves the API usable by a future mobile client. Rejected: server-rendered pages (harder to keep one visual language across 26 screens) and three separate apps (three times the code).
+- *A single Express app wrapped for Vercel.* `api/index.js` wraps the same app as a serverless function, so the demo costs nothing and the code is identical to the local one. Rejected: a separate server and client deployment, which would have added CORS and a second build to explain.
+- *One visual language, two languages.* Arabic and English share one layout, with right-to-left handled by the same components. Rejected: separate Arabic screens.
+
+**Implementation.** 149 files. The API lives in `server/app.js` (routes, auth, uploads, reports) with `features.js`, `staff.js` and `excel.js`; the front end is 26 screen components grouped by role over a shared component set; the data layer is `server/db.js` over MySQL or SQLite. Authentication is bcrypt with JWT, uploads go through multer, and Excel import and export use exceljs.
+
+**Actual results.** On the running demo with its seeded sample data: 11 available listings out of 18 properties, 6 users, 1 pending and 1 approved transaction, and EGP 720,000 of approved sales, shown on the admin dashboard with a transactions-by-status chart and a monthly activity chart. Two test scripts run against the API: an end-to-end flow (17 KB) and a chatbot test.
+
+**Lessons learned.** The document-first order was the hard part: every feature had to be traceable to a section of the paper, and the parts that were not built had to be named rather than quietly dropped. Building the SQLite path first would have saved time, because the MySQL path was written against a server that was not always running. And the demo data mattered more than expected: an empty database makes a working system look broken.
+
+
 ## Table of contents
 
 1. [What this is and the problem it solves](#1-what-this-is-and-the-problem-it-solves)

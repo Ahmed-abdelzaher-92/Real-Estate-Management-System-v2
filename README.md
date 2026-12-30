@@ -5,6 +5,8 @@ real-estate office that sells apartments, and that until now kept everything on 
 
 ---
 
+**Live demo:** [rems-v2-umber.vercel.app](https://rems-v2-umber.vercel.app/) — the seeded demo database, with the four demo accounts listed in section 3.
+
 ## Table of contents
 
 1. [What this is and the problem it solves](#1-what-this-is-and-the-problem-it-solves)
@@ -33,15 +35,15 @@ travel to the property to see what it looks like.
 This system replaces those paper files with one shared record:
 
 - **Properties** are stored with photos, videos and a live status, and a client can search and
-  filter them and see them before travelling anywhere.
+ filter them and see them before travelling anywhere.
 - **Requests** move through named stages (client asks → agent accepts → admin decides) so the client
-  always knows where his purchase stands instead of calling the office.
+ always knows where his purchase stands instead of calling the office.
 - **Money** is recorded once: the approval of a purchase creates the installment plan, every payment
-  gets a receipt that stays available to the client, and a reminder goes out before each due date.
+ gets a receipt that stays available to the client, and a reminder goes out before each due date.
 - **Client history** is one screen: what he asked for, what he bought, what he paid, what he still
-  owes, and a warning when a new record looks like an old one.
+ owes, and a warning when a new record looks like an old one.
 - **The office keeps control**: the admin approves the listings the agents publish, approves the
-  visits and the transactions, reads the reports and keeps backups.
+ visits and the transactions, reads the reports and keeps backups.
 
 The document also asks that the system be simple to learn, work on a phone, and stay fast. The
 implementation keeps one visual language on every screen (same header, same buttons, same table
@@ -68,9 +70,9 @@ Requires **Node.js 22 or newer** (the database driver is built into Node from 22
 
 ```bash
 npm install
-npm run seed      # creates the demo database and fills it with sample data
-npm run build     # builds the React front end once
-npm start         # http://localhost:3001
+npm run seed # creates the demo database and fills it with sample data
+npm run build # builds the React front end once
+npm start # http://localhost:3001
 ```
 
 Open **http://localhost:3001**.
@@ -92,7 +94,7 @@ get back to a clean demo after experimenting.
 
 - `PORT=8080 npm start` — another port.
 - `MYSQL_URL=mysql://user:pass@host:3306/rems npm start` — use MySQL instead of the local file; the
-  SQL is written to work on both engines and both schemas are in `db/`.
+ SQL is written to work on both engines and both schemas are in `db/`.
 - `npm test` — the end-to-end test (needs a server on `http://localhost:3001/api`, see section 10).
 
 ---
@@ -104,48 +106,48 @@ JSON API.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│  BROWSER  (client/)                                                  │
-│  React 18 single-page app, built by Vite                             │
-│                                                                      │
-│   pages/            one component per screen, grouped by role         │
-│   components/       the shared pieces (tables, modals, cards, chat)   │
-│   services/         every call to the API lives here                  │
-│   context/          who is signed in (AuthContext), language + toasts │
-│   i18n/             Arabic and English strings, one object each       │
+│ BROWSER (client/) │
+│ React 18 single-page app, built by Vite │
+│ │
+│ pages/ one component per screen, grouped by role │
+│ components/ the shared pieces (tables, modals, cards, chat) │
+│ services/ every call to the API lives here │
+│ context/ who is signed in (AuthContext), language + toasts │
+│ i18n/ Arabic and English strings, one object each │
 └───────────────────────────────┬──────────────────────────────────────┘
-                                │  fetch("/api/...")  +  Authorization: Bearer <token>
+ │ fetch("/api/...") + Authorization: Bearer 
 ┌───────────────────────────────▼──────────────────────────────────────┐
-│  API  (server/, Express 4)                                           │
-│                                                                      │
-│   app.js        auth, properties, requests, transactions, money,      │
-│                 reports, users, logs, uploads                         │
-│   features.js   visits, notifications, receipts                       │
-│   staff.js      client records, listing review, contracts, feedback,  │
-│                 recommendations, backups, reminders                   │
-│   excel.js      Excel import of properties, Excel report export       │
-│   db.js         one small query layer over SQLite or MySQL            │
+│ API (server/, Express 4) │
+│ │
+│ app.js auth, properties, requests, transactions, money, │
+│ reports, users, logs, uploads │
+│ features.js visits, notifications, receipts │
+│ staff.js client records, listing review, contracts, feedback, │
+│ recommendations, backups, reminders │
+│ excel.js Excel import of properties, Excel report export │
+│ db.js one small query layer over SQLite or MySQL │
 └───────────────────────────────┬──────────────────────────────────────┘
-                                │  SQL  (all / get / run)
+ │ SQL (all / get / run)
 ┌───────────────────────────────▼──────────────────────────────────────┐
-│  DATABASE  (db/)                                                     │
-│   schema.sqlite.sql  →  db/rems.sqlite   (default, zero install)      │
-│   schema.mysql.sql   →  MySQL            (set MYSQL_URL)              │
+│ DATABASE (db/) │
+│ schema.sqlite.sql → db/rems.sqlite (default, zero install) │
+│ schema.mysql.sql → MySQL (set MYSQL_URL) │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
 Why these choices:
 
 - **One repository, two processes.** `npm start` serves the built React app and the API from the same
-  Express server, so there is no CORS setup and no second deployment. `api/index.js` wraps the same
-  Express app as a serverless function for Vercel, so the same code can be hosted.
+ Express server, so there is no CORS setup and no second deployment. `api/index.js` wraps the same
+ Express app as a serverless function for Vercel, so the same code can be hosted.
 - **A small query layer instead of an ORM.** `server/db.js` exposes four functions (`all`, `get`,
-  `run`, `exec`) and picks the driver from the environment: `node:sqlite` when `MYSQL_URL` is absent,
-  `mysql2` when it is present. Every query is written once, in plain SQL that both engines accept.
-  That is what makes "runs on a laptop with no database installed" and "runs on MySQL" the same code.
+ `run`, `exec`) and picks the driver from the environment: `node:sqlite` when `MYSQL_URL` is absent,
+ `mysql2` when it is present. Every query is written once, in plain SQL that both engines accept.
+ That is what makes "runs on a laptop with no database installed" and "runs on MySQL" the same code.
 - **A JSON API, not server-rendered pages.** The three roles share many screens; one React app with
-  role-guarded routes keeps the UI consistent and lets the same API serve a future mobile client.
+ role-guarded routes keeps the UI consistent and lets the same API serve a future mobile client.
 - **The front end is split per role.** Pages are lazy-loaded (`React.lazy` in `client/src/App.jsx`), so
-  a client never downloads the admin bundle.
+ a client never downloads the admin bundle.
 
 ### Main libraries
 
@@ -169,43 +171,43 @@ downloaded at runtime.
 
 ```
 .
-├── api/index.js               serverless entry for Vercel: wraps server/app.js
-├── vercel.json                routes /api/* to that function
+├── api/index.js serverless entry for Vercel: wraps server/app.js
+├── vercel.json routes /api/* to that function
 ├── server/
-│   ├── index.js               starts the server locally (migrate → app.listen)
-│   ├── app.js                 the main API: auth, properties, requests, transactions,
-│   │                          money, reports, users, logs, uploads, static files
-│   ├── features.js            visits, notifications, receipts  (installed by app.js)
-│   ├── staff.js               client records, listing review, contracts, feedback,
-│   │                          recommendations, backups, reminders (installed by app.js)
-│   ├── excel.js               Excel import of properties, Excel export of reports
-│   ├── db.js                  driver switch + the four query functions + migrate()
-│   ├── seed.js                demo data
-│   └── uploads/               photos and videos written by multer (not in git)
+│ ├── index.js starts the server locally (migrate → app.listen)
+│ ├── app.js the main API: auth, properties, requests, transactions,
+│ │ money, reports, users, logs, uploads, static files
+│ ├── features.js visits, notifications, receipts (installed by app.js)
+│ ├── staff.js client records, listing review, contracts, feedback,
+│ │ recommendations, backups, reminders (installed by app.js)
+│ ├── excel.js Excel import of properties, Excel export of reports
+│ ├── db.js driver switch + the four query functions + migrate()
+│ ├── seed.js demo data
+│ └── uploads/ photos and videos written by multer (not in git)
 ├── db/
-│   ├── schema.sqlite.sql      tables for the local database
-│   ├── schema.mysql.sql       the same tables for MySQL
-│   ├── schema.extras.*.sql    visits + notifications (additive)
-│   └── rems.sqlite            the local database file (not in git)
+│ ├── schema.sqlite.sql tables for the local database
+│ ├── schema.mysql.sql the same tables for MySQL
+│ ├── schema.extras.*.sql visits + notifications (additive)
+│ └── rems.sqlite the local database file (not in git)
 ├── client/
-│   ├── index.html             the single page
-│   ├── public/                logo, hero image, 36 property photos (seed media)
-│   └── src/
-│       ├── main.jsx           mounts the app, wraps it in the providers
-│       ├── App.jsx            every route, guarded by role
-│       ├── layouts/           PublicLayout (top bar) and DashboardLayout (side bar)
-│       ├── pages/             public/, client/, agent/, admin/, staff/, shared/
-│       ├── components/        PropertyCard, SearchBar, Gallery, ChatWidget, NotifBell,
-│       │                      ui/ (Field, Display, Modal, Icon, Charts)
-│       ├── services/          http.js (fetch + token) and index.js (one object per area)
-│       ├── context/           AuthContext (session), UIContext (language, toasts, formatting)
-│       ├── i18n/              ar.js and en.js — the same keys in both languages
-│       ├── chatbot/           knowledge.js — the answers of the assistant
-│       ├── styles/            tokens.css, base.css, layout.css, components.css, index.css
-│       ├── hooks/useAsync.js  loading/error/data for every screen
-│       └── utils/             format.js, validators.js, notify.js
-├── docs/USER_GUIDE.md         the short guide per role and per use case
-└── test-e2e.js                end-to-end test of the seven use cases
+│ ├── index.html the single page
+│ ├── public/ logo, hero image, 36 property photos (seed media)
+│ └── src/
+│ ├── main.jsx mounts the app, wraps it in the providers
+│ ├── App.jsx every route, guarded by role
+│ ├── layouts/ PublicLayout (top bar) and DashboardLayout (side bar)
+│ ├── pages/ public/, client/, agent/, admin/, staff/, shared/
+│ ├── components/ PropertyCard, SearchBar, Gallery, ChatWidget, NotifBell,
+│ │ ui/ (Field, Display, Modal, Icon, Charts)
+│ ├── services/ http.js (fetch + token) and index.js (one object per area)
+│ ├── context/ AuthContext (session), UIContext (language, toasts, formatting)
+│ ├── i18n/ ar.js and en.js — the same keys in both languages
+│ ├── chatbot/ knowledge.js — the answers of the assistant
+│ ├── styles/ tokens.css, base.css, layout.css, components.css, index.css
+│ ├── hooks/useAsync.js loading/error/data for every screen
+│ └── utils/ format.js, validators.js, notify.js
+├── docs/USER_GUIDE.md the short guide per role and per use case
+└── test-e2e.js end-to-end test of the seven use cases
 ```
 
 ## 6. The code, module by module
@@ -216,15 +218,15 @@ downloaded at runtime.
 uses:
 
 - `sign()` and `authRequired` — the session is a JWT signed with `JWT_SECRET`. `authRequired` verifies
-  it **and re-reads the account on every request**, so disabling a user or changing his role takes
-  effect at once instead of waiting for the token to expire.
+ it **and re-reads the account on every request**, so disabling a user or changing his role takes
+ effect at once instead of waiting for the token to expire.
 - `optionalAuth` — the same check, but it never blocks; public listings use it to let staff see their
-  own listings that are still waiting for approval.
+ own listings that are still waiting for approval.
 - `requireRole('agent', 'admin')` — the role gate. Every protected route names the roles it accepts.
 - `audit()` — writes one row into `audit_logs` for the actions that matter (create, update, approve,
-  payment, backup, role change).
+ payment, backup, role change).
 - `validatePropertyInput()` — one place for the property rules (title length, known type, price > 0,
-  rooms and area as whole numbers), so the API and the Excel import agree.
+ rooms and area as whole numbers), so the API and the Excel import agree.
 - `pageParams()` — the pagination used by every list endpoint.
 
 Then the endpoints, grouped as the document groups them:
@@ -253,17 +255,17 @@ overdue), and the payment receipt (`GET /api/payments/:id/receipt`).
 not cover:
 
 - client records — `GET /api/clients`, `GET /api/clients/:id` (the whole history), `PATCH
-  /api/clients/:id`, `GET /api/clients/duplicates` (the duplicate warning), and `POST /api/users` so
-  the admin can create an account with a role;
+ /api/clients/:id`, `GET /api/clients/duplicates` (the duplicate warning), and `POST /api/users` so
+ the admin can create an account with a role;
 - listing review — `GET /api/property-reviews`, `PATCH /api/property-reviews/:id`, the admin's
-  approval of what the agents publish;
+ approval of what the agents publish;
 - contract information — `GET /api/contracts/by-transaction/:id` (built from the purchase data) and
-  `PATCH /api/contracts/:id` (the admin edits the terms and the date);
+ `PATCH /api/contracts/:id` (the admin edits the terms and the date);
 - feedback — `POST /api/feedback`, `GET /api/feedback`, `GET /api/feedback/mine`;
 - recommendations — `GET /api/recommendations`, the scoring described in section 8;
 - backups — `GET /api/backup` (a JSON dump of the 15 tables) and `POST /api/restore`;
 - reminders — `GET /api/reminders`, the installments due within 7 days or overdue, with the client's
-  phone so the office can message him.
+ phone so the office can message him.
 
 It also owns `migrate()`, which adds the columns introduced later (`review_status` on a property, the
 search preferences on a user, `contract_no` on a contract) to a database that already exists, so an
@@ -332,22 +334,22 @@ scale), `base.css` (typography, the Cairo font, focus rings), `layout.css` (top 
 ### 7.1 A client asks to buy an apartment
 
 ```
-Client presses "Request to buy"  (client/src/pages/public/PropertyDetails.jsx)
-        │
-        ▼
-requestApi.create({ propertyId, note })        client/src/services/index.js
-        │  POST /api/purchase-requests
-        ▼
-authRequired → requireRole('client')           server/app.js
-        │  is the property available? does an open request already exist?
-        ▼
-db.run("INSERT INTO purchase_requests ...")    server/db.js  →  db/rems.sqlite
-        │
-        ▼
-audit(user, 'request', 'purchase_request')     +  notification for the agent
-        │
-        ▼
-201 { id, state: 'pending' }  →  React shows the toast and reloads "My Requests"
+Client presses "Request to buy" (client/src/pages/public/PropertyDetails.jsx)
+ │
+ ▼
+requestApi.create({ propertyId, note }) client/src/services/index.js
+ │ POST /api/purchase-requests
+ ▼
+authRequired → requireRole('client') server/app.js
+ │ is the property available? does an open request already exist?
+ ▼
+db.run("INSERT INTO purchase_requests ...") server/db.js → db/rems.sqlite
+ │
+ ▼
+audit(user, 'request', 'purchase_request') + notification for the agent
+ │
+ ▼
+201 { id, state: 'pending' } → React shows the toast and reloads "My Requests"
 ```
 
 The agent then opens *Received Requests*, presses **Accept**, and `PATCH /api/purchase-requests/:id`
@@ -360,17 +362,17 @@ at `/receipts/:id`.
 ### 7.2 An agent adds a listing and the admin approves it
 
 ```
-Agent fills PropertyForm  (client/src/pages/agent/PropertyForm.jsx)
-        │  POST /api/properties            → row with review_status = 'pending'
-        │  POST /api/properties/:id/images (one call per photo, multer)
-        │  POST /api/properties/:id/videos
-        ▼
-Admin → Listing approvals  (client/src/pages/admin/Reviews.jsx)
-        │  PATCH /api/property-reviews/:id  { decision: 'approved' | 'rejected', note }
-        ▼
-properties.review_status = 'approved'   +  notification to the agent
-        │
-        ▼
+Agent fills PropertyForm (client/src/pages/agent/PropertyForm.jsx)
+ │ POST /api/properties → row with review_status = 'pending'
+ │ POST /api/properties/:id/images (one call per photo, multer)
+ │ POST /api/properties/:id/videos
+ ▼
+Admin → Listing approvals (client/src/pages/admin/Reviews.jsx)
+ │ PATCH /api/property-reviews/:id { decision: 'approved' | 'rejected', note }
+ ▼
+properties.review_status = 'approved' + notification to the agent
+ │
+ ▼
 GET /api/properties now returns it to the public (the query filters
 review_status = 'approved' unless the caller is staff)
 ```
@@ -486,15 +488,15 @@ Fifteen tables, defined in `db/schema.sqlite.sql` and `db/schema.mysql.sql` with
 
 ```
 users ──┬── properties ──┬── property_images
-        │                ├── property_videos
-        │                ├── purchase_requests ── transactions ──┬── contracts
-        │                │                                       └── installments ── payments
-        │                ├── visits
-        │                ├── customer_inquiries
-        │                └── favorites
-        ├── feedback ── (transaction)
-        ├── notifications
-        └── audit_logs
+ │ ├── property_videos
+ │ ├── purchase_requests ── transactions ──┬── contracts
+ │ │ └── installments ── payments
+ │ ├── visits
+ │ ├── customer_inquiries
+ │ └── favorites
+ ├── feedback ── (transaction)
+ ├── notifications
+ └── audit_logs
 ```
 
 | Table | Holds | Notes |
@@ -525,8 +527,8 @@ twice.
 `test-e2e.js` starts from a seeded database and walks the whole system over HTTP:
 
 ```bash
-npm start                 # in one terminal
-npm test                  # in another
+npm start # in one terminal
+npm test # in another
 ```
 
 It checks the three logins and the role refusals, the public search and the property page, the
@@ -541,7 +543,7 @@ validation. It prints `ok` per check and `ALL PASSED` at the end.
 Three ways, in increasing order of seriousness:
 
 1. **The admin screen** — *Download a backup* writes a JSON file with the 15 tables; *Restore a
-   backup* puts a file back (it asks first, and it says the step cannot be undone).
+ backup* puts a file back (it asks first, and it says the step cannot be undone).
 2. **The database file** — `db/rems.sqlite` is the whole database; copying it is a backup.
 3. **MySQL** — `mysqldump` on the `MYSQL_URL` database, unchanged from any other MySQL project.
 
@@ -549,14 +551,14 @@ Three ways, in increasing order of seriousness:
 
 - Passwords: bcrypt with 10 rounds, never stored or returned in clear.
 - Session: a JWT with a 7-day life; the API re-reads the account on every request, so a disabled user
-  or a changed role applies immediately.
+ or a changed role applies immediately.
 - Roles: `requireRole` on every protected route, and a matching guard in the router so a screen is not
-  even reachable by the wrong role.
+ even reachable by the wrong role.
 - Privacy: a client's requests, installments, receipts and contract are checked for ownership before
-  they are returned.
+ they are returned.
 - Uploads: the server reads the first bytes of the file to decide whether it really is a JPG, PNG,
-  WebP or MP4, and refuses anything else whatever its name says; the size is capped (5 MB for a photo,
-  100 MB for a video).
+ WebP or MP4, and refuses anything else whatever its name says; the size is capped (5 MB for a photo,
+ 100 MB for a video).
 - Login throttle: 10 failed attempts per 15 minutes per address and email.
 - Traceability: the important actions write an `audit_logs` row, and the server logs its errors.
 

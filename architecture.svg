@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="600" viewBox="0 0 920 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="920" height="600" fill="#f7f8fa"/>
+  <text x="30" y="42" font-size="20" font-weight="600" fill="#1f2a44">REMS — architecture</text>
+  <text x="30" y="66" font-size="13" fill="#5b6472">One repository, three layers. The browser never talks to the database.</text>
+
+  <!-- Browser -->
+  <rect x="30" y="92" width="860" height="96" rx="10" fill="#ffffff" stroke="#1f2a44" stroke-width="1.5"/>
+  <text x="50" y="122" font-size="15" font-weight="600" fill="#1f2a44">Browser — React 18 single-page app (Vite)</text>
+  <text x="50" y="146" font-size="12.5" fill="#5b6472">26 screen components grouped by role · shared tables, modals, cards · Arabic / English with right-to-left</text>
+  <text x="50" y="168" font-size="12.5" fill="#5b6472">routes guarded by ProtectedRoute.jsx · every API call goes through client/src/services/</text>
+  <rect x="700" y="106" width="170" height="30" rx="6" fill="#eef1f6"/>
+  <text x="714" y="126" font-size="12" fill="#1f2a44">roles: client · agent · admin</text>
+
+  <!-- arrow 1 -->
+  <line x1="460" y1="188" x2="460" y2="228" stroke="#c9a227" stroke-width="2"/>
+  <polygon points="460,236 454,224 466,224" fill="#c9a227"/>
+  <text x="474" y="214" font-size="12.5" fill="#1f2a44">HTTPS · JSON · Authorization: Bearer &lt;JWT&gt;</text>
+
+  <!-- API -->
+  <rect x="30" y="240" width="860" height="130" rx="10" fill="#ffffff" stroke="#1f2a44" stroke-width="1.5"/>
+  <text x="50" y="270" font-size="15" font-weight="600" fill="#1f2a44">API — Express 4, deployed as a Vercel serverless function</text>
+  <text x="50" y="294" font-size="12.5" fill="#5b6472">api/index.js wraps the same Express app that runs locally, so one codebase serves both</text>
+  <rect x="50" y="308" width="196" height="46" rx="6" fill="#eef1f6"/>
+  <text x="62" y="328" font-size="12" fill="#1f2a44">server/app.js — routes, auth,</text>
+  <text x="62" y="344" font-size="12" fill="#1f2a44">uploads, reports</text>
+  <rect x="258" y="308" width="180" height="46" rx="6" fill="#eef1f6"/>
+  <text x="270" y="328" font-size="12" fill="#1f2a44">features.js — visits,</text>
+  <text x="270" y="344" font-size="12" fill="#1f2a44">notifications, reminders</text>
+  <rect x="450" y="308" width="200" height="46" rx="6" fill="#eef1f6"/>
+  <text x="462" y="328" font-size="12" fill="#1f2a44">staff.js — clients, users,</text>
+  <text x="462" y="344" font-size="12" fill="#1f2a44">approvals, audit log</text>
+  <rect x="662" y="308" width="208" height="46" rx="6" fill="#eef1f6"/>
+  <text x="674" y="328" font-size="12" fill="#1f2a44">excel.js — import and</text>
+  <text x="674" y="344" font-size="12" fill="#1f2a44">export of sheets</text>
+
+  <!-- arrow 2 -->
+  <line x1="460" y1="370" x2="460" y2="410" stroke="#c9a227" stroke-width="2"/>
+  <polygon points="460,418 454,406 466,406" fill="#c9a227"/>
+  <text x="474" y="396" font-size="12.5" fill="#1f2a44">server/db.js — one data layer, parameterised SQL</text>
+
+  <!-- data layer -->
+  <rect x="30" y="422" width="420" height="96" rx="10" fill="#ffffff" stroke="#1f2a44" stroke-width="1.5"/>
+  <text x="50" y="452" font-size="14.5" font-weight="600" fill="#1f2a44">MySQL — production</text>
+  <text x="50" y="476" font-size="12.5" fill="#5b6472">the schema from section 9.7 of the design document</text>
+  <text x="50" y="496" font-size="12.5" fill="#5b6472">db/schema.mysql.sql</text>
+
+  <rect x="470" y="422" width="420" height="96" rx="10" fill="#ffffff" stroke="#1f2a44" stroke-width="1.5"/>
+  <text x="490" y="452" font-size="14.5" font-weight="600" fill="#1f2a44">SQLite — local demo</text>
+  <text x="490" y="476" font-size="12.5" fill="#5b6472">same schema, embedded file, no server to install</text>
+  <text x="490" y="496" font-size="12.5" fill="#5b6472">db/schema.sqlite.sql</text>
+
+  <!-- auth strip -->
+  <rect x="30" y="540" width="860" height="42" rx="8" fill="#1f2a44"/>
+  <text x="50" y="566" font-size="12.5" fill="#ffffff">Authentication: bcrypt password hashes · JWT issued on login · every staff route carries authRequired and requireRole(...) · mutations written to the audit log</text>
+</svg>

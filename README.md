@@ -19,6 +19,14 @@ The pages below are from the running demo site, not mockups.
 
 ![Admin dashboard](screenshot-admin.png)
 
+## Architecture
+
+![Architecture](architecture.svg)
+
+Three layers in one repository. The browser is a React single-page app, and every call goes over HTTPS as JSON with the JWT in the `Authorization` header. The API is one Express application, and the same app runs locally and as a Vercel serverless function through `api/index.js`. Behind it, `server/db.js` is the only code that touches the database: MySQL in production, an embedded SQLite file for the local demo, the same schema in both.
+
+Authentication and authorization live in the API — bcrypt hashes, a JWT issued at login, and `authRequired` with `requireRole(...)` on every staff route. The reasoning behind each decision, the alternative that was rejected, and the list of things that are only a design consideration are in [docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md).
+
 ## Case study
 
 **Problem.** A small real-estate office sold apartments while keeping every record on paper: client files, a property register and receipts. The interview section of the system-vision document names the damage: paperwork every day, data that is duplicated or lost, no quick way to see whether a client had dealt with the office before, forgotten installment dates, lost receipts, and clients travelling to a property just to look at it.

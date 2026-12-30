@@ -51,5 +51,5 @@
 
   <!-- auth strip -->
   <rect x="30" y="540" width="860" height="42" rx="8" fill="#1f2a44"/>
-  <text x="50" y="566" font-size="12.5" fill="#ffffff">Authentication: bcrypt password hashes · JWT issued on login · every staff route carries authRequired and requireRole(...) · mutations written to the audit log</text>
+  <text x="50" y="566" font-size="12.5" fill="#ffffff">bcrypt password hashes · JWT issued on login · authRequired + requireRole(...) on every staff route · mutations audited</text>
 </svg>

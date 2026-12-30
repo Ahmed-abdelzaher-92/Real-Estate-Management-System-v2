@@ -7,6 +7,16 @@ real-estate office that sells apartments, and that until now kept everything on 
 
 **Live demo:** [rems-v2-umber.vercel.app](https://rems-v2-umber.vercel.app/) — the seeded demo database, with the four demo accounts listed in section 3.
 
+## Screenshots
+
+The pages below are from the running demo site, not mockups.
+
+![Home page](screenshot-home.png)
+
+![Search results](screenshot-search.png)
+
+![Admin dashboard](screenshot-admin.png)
+
 ## Table of contents
 
 1. [What this is and the problem it solves](#1-what-this-is-and-the-problem-it-solves)

@@ -1,5 +1,7 @@
 # REMS — Real Estate Management System
 
+**Status:** Completed and maintained — this is the current version of the project.
+
 An implementation of the **System Vision Document** and the **use case document** for a small
 real-estate office that sells apartments, and that until now kept everything on paper.
 
